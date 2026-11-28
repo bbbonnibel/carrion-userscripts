@@ -1,7 +1,7 @@
 ---
-name: chat-input-enhanced
+name: Chat Input Enhanced
 namespace: bbbonnibel
-description:
+description: Add more advanced controls to the carrion chat message input.
 author: Bonnibel
 grant:
   - GM_getValue
