@@ -80,6 +80,15 @@ class MessageArea {
   }
 
   /**
+   * The message formatting toolbar.
+   * @public
+   * @type {HTMLDivElement}
+   */
+  static get formattingToolbar() {
+    return document.querySelector("#formatting-toolbar");
+  }
+
+  /**
    * The containing message input area.
    * @public
    * @type {HTMLDivElement}
@@ -93,6 +102,13 @@ class MessageArea {
 
 //#region Events
 
+/**
+ * Wrap the current text in the input with some text before and after.
+ * This also updates the selection to keep it on/around whatever text it occupied previously.
+ *
+ * @param {string} before
+ * @param {string} after
+ */
 function wrapInputText(before, after) {
   const input = MessageArea.input;
   const selection = {
@@ -107,6 +123,9 @@ function wrapInputText(before, after) {
   );
 }
 
+/**
+ * Attach keyboard events to the message input.
+ */
 function attachEvents() {
   const input = MessageArea.input;
 
@@ -128,6 +147,29 @@ function attachEvents() {
   });
 }
 
+/**
+ * Update tooltip text on existing buttons.
+ */
+function updateTooltips() {
+  const toolbar = MessageArea.formattingToolbar;
+
+  /** @type {HTMLButtonElement} */
+  const superscript = toolbar.querySelector(`[data-format="superscript"]`);
+  superscript.title = "Superscript (Ctrl+Up)";
+
+  /** @type {HTMLButtonElement} */
+  const subscript = toolbar.querySelector(`[data-format="subscript"]`);
+  subscript.title = "Subscript (Ctrl+Down)";
+}
+
+/**
+ * Install keyboard shortcut features to the message input element.
+ */
+function installShortcuts() {
+  attachEvents();
+  updateTooltips();
+}
+
 //#endregion
 
 //#region Profile link
@@ -138,10 +180,11 @@ function attachProfileLink() {
   const href = `https://carrion.chat/character/${id}/`;
   const avatarDiv = MessageArea.avatar;
   const avatarImg = avatarDiv.querySelector("img");
+  /** @type {HTMLAnchorElement} */
   const avatarLink = template(`
     <a class="bbb-your-avatar-link" target="_blank"></a>
   `);
-  avatarLink.setAttribute("href", href);
+  avatarLink.href = href;
   avatarDiv.appendChild(avatarLink);
   avatarLink.appendChild(avatarImg);
 }
@@ -151,7 +194,7 @@ function attachProfileLink() {
 //#region Main
 function main() {
   installStyle(mainCss, "chat-input-enhanced", "main.css");
-  attachEvents();
+  installShortcuts();
   attachProfileLink();
 }
 
