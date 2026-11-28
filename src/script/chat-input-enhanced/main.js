@@ -42,27 +42,14 @@ const carrion = unsafeWindow;
  */
 
 /**
- * Replace a word in some text with another word.
- *
- * @param {string} original The original piece of text to modify
- * @param {string} insert The word to insert into that text
- * @param {Span} span The span of text to replace in the original.
- */
-function replaceWord(original, insert, span) {
-  const before = original.slice(0, span.start);
-  const after = original.slice(span.end);
-  return [before, insert, after].join("");
-}
-
-/**
- * Wrap a word in some text, by putting some text before & after it.
+ * Wrap a subset of text, by putting some text before & after it.
  *
  * @param {string} original The original piece of text to modify
  * @param {{ before: string, after: string }} wrap The text to wrap before & after it.
  * @param {Span} span The span of text to replace in the original.
  * @returns
  */
-function wrapWord(original, wrap, span) {
+function wrapText(original, wrap, span) {
   const before = original.slice(0, span.start);
   const after = original.slice(span.end);
   const word = original.slice(span.start, span.end);
@@ -106,40 +93,37 @@ class MessageArea {
 
 //#region Events
 
+function wrapInputText(before, after) {
+  const input = MessageArea.input;
+  const selection = {
+    start: input.selectionStart,
+    end: input.selectionEnd,
+  };
+
+  input.value = wrapText(input.value, { before, after }, selection);
+  input.setSelectionRange(
+    selection.start + before.length,
+    selection.end + before.length,
+  );
+}
+
 function attachEvents() {
   const input = MessageArea.input;
 
   input.addEventListener("keydown", (event) => {
-    const selection = {
-      start: input.selectionStart,
-      end: input.selectionEnd,
-    };
-
-    if (event.ctrlKey && event.key === "S") {
+    if (event.ctrlKey && event.key === "s") {
       event.preventDefault();
-      input.value = wrapWord(
-        input.value,
-        { before: "~~", after: "~~" },
-        selection,
-      );
+      wrapInputText("~~", "~~");
     }
 
     if (event.ctrlKey && event.key === "ArrowUp") {
       event.preventDefault();
-      input.value = wrapWord(
-        input.value,
-        { before: "<sup>", after: "</sup>" },
-        selection,
-      );
+      wrapInputText("<sup>", "</sup>");
     }
 
     if (event.ctrlKey && event.key === "ArrowDown") {
       event.preventDefault();
-      input.value = wrapWord(
-        input.value,
-        { before: "<sub>", after: "</sub>" },
-        selection,
-      );
+      wrapInputText("<sub>", "</sub>");
     }
   });
 }
