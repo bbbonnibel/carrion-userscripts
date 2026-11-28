@@ -27,6 +27,24 @@ function installStyle(css, origin, filename) {
 installStyle(mainCss, "chat-input-enhanced", "main.css");
 //#endregion
 
-//#region Page
+//#region Word editing
+
+/**
+ * @typedef {object} Span A range between two numbers.
+ * @prop {number} start
+ * @prop {number} end
+ */
+
+/**
+ *
+ * @param {string} original The original piece of text to modify
+ * @param {string} insert The word to insert into that text
+ * @param {Span} span The span of text to replace in the original. You can pass in a Word here.
+ */
+function replaceWord(original, insert, span) {
+  const before = original.slice(0, span.start);
+  const after = original.slice(span.end);
+  return [before, insert, after].join("");
+}
 
 //#endregion
