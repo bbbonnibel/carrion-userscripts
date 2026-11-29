@@ -1,5 +1,5 @@
 const mainCss = $import("./main.scss");
-const LOG_PREFIX = "[Script name]";
+const LOG_PREFIX = "[$SCRIPTNAME]";
 
 //#region Boilerplate
 /**
