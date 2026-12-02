@@ -29,14 +29,7 @@ function installStyle(css, origin, filename) {
 
 //#region Carrion
 /** @type {Carrion.ChatWindow} */
-const carrion = {
-  get drakensberg() {
-    return unsafeWindow.drakensberg;
-  },
-  get socialManager() {
-    return unsafeWindow.socialManager;
-  },
-};
+const carrion = unsafeWindow;
 //#endregion
 
 //#region Levenshtein distance
@@ -412,8 +405,15 @@ const COMMANDS = [
 //#endregion
 
 //#region Words and text
+
 /**
- * @typedef {object} Word
+ * @typedef {object} Span A range between two numbers.
+ * @prop {number} start The start of the span.
+ * @prop {number} end The end of the span.
+ */
+
+/**
+ * @typedef {Span} Word
  * @prop {number} index The word's index. 0 is the first word, 1 the second, etc.
  * @prop {string} segment The word itself
  * @prop {number} start The start index within the text
@@ -442,16 +442,11 @@ function getWords(text) {
 }
 
 /**
- * @typedef {object} Span A range between two numbers.
- * @prop {number} start
- * @prop {number} end
- */
-
-/**
+ * Replace a word in a piece of text.
  *
  * @param {string} original The original piece of text to modify
  * @param {string} insert The word to insert into that text
- * @param {(Word | Span)} span The span of text to replace in the original. You can pass in a Word here.
+ * @param {Span} span The span of text to replace in the original. You can pass in a Word here.
  */
 function replaceWord(original, insert, span) {
   const before = original.slice(0, span.start);
