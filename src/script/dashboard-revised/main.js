@@ -75,47 +75,60 @@ const PAGE = {
 };
 //#endregion
 
-const CharacterView = {
+//#region Character view controls
+class CharacterViewControls {
+  constructor() {
+    /** @type {HTMLDivElement} */
+    this.viewControls = template(`
+    <div class="bbb-dashboard-view-controls">
+      <button type="button" class="bbb-dashboard-button bbb-dashboard-view-compact">
+        <span class="bbb-dashboard-icon bbb-dashboard-icon-view-compact">
+          ${repeatStr(9, "<span></span>")}
+        </span>
+      </button>
+      <button type="button" class="bbb-dashboard-button bbb-dashboard-view-standard">
+        <span class="bbb-dashboard-icon bbb-dashboard-icon-view-standard">
+          ${repeatStr(4, "<span></span>")}
+        </span>
+      </button>
+    </div>
+    `);
+
+    /** @type {HTMLDivElement} */
+    this.viewAsCompactBtn = this.viewControls.querySelector(
+      ".bbb-dashboard-view-compact",
+    );
+
+    /** @type {HTMLDivElement} */
+    this.viewAsStandardBtn = this.viewControls.querySelector(
+      ".bbb-dashboard-view-standard",
+    );
+
+    this.viewAsCompactBtn.addEventListener("click", () =>
+      this.setViewAsCompact(),
+    );
+    this.viewAsStandardBtn.addEventListener("click", () =>
+      this.setViewAsStandard(),
+    );
+  }
+
   setViewAsCompact() {
     PAGE.characterGrid.classList.add("bbb-dashboard-as-compact");
-    viewAsCompact.classList.remove("bbb-dashboard-inactive");
-    viewAsStandard.classList.add("bbb-dashboard-inactive");
+    this.viewAsCompactBtn.classList.remove("bbb-dashboard-inactive");
+    this.viewAsStandardBtn.classList.add("bbb-dashboard-inactive");
     GM_setValue("view", "compact");
-  },
+  }
+
   setViewAsStandard() {
     PAGE.characterGrid.classList.remove("bbb-dashboard-as-compact");
-    viewAsStandard.classList.remove("bbb-dashboard-inactive");
-    viewAsCompact.classList.add("bbb-dashboard-inactive");
+    this.viewAsStandardBtn.classList.remove("bbb-dashboard-inactive");
+    this.viewAsCompactBtn.classList.add("bbb-dashboard-inactive");
     GM_setValue("view", "standard");
-  },
-};
+  }
+}
 
-/** @type {HTMLDivElement} */
-const viewControls = template(`
-<div class="bbb-dashboard-view-controls">
-  <button type="button" class="bbb-dashboard-button bbb-dashboard-view-compact">
-    <span class="bbb-dashboard-icon bbb-dashboard-icon-view-compact">
-      ${repeatStr(9, "<span></span>")}
-    </span>
-  </button>
-  <button type="button" class="bbb-dashboard-button bbb-dashboard-view-standard">
-    <span class="bbb-dashboard-icon bbb-dashboard-icon-view-standard">
-      ${repeatStr(4, "<span></span>")}
-    </span>
-  </button>
-</div>
-`);
-
-/** @type {HTMLDivElement} */
-const viewAsCompact = viewControls.querySelector(".bbb-dashboard-view-compact");
-
-/** @type {HTMLDivElement} */
-const viewAsStandard = viewControls.querySelector(
-  ".bbb-dashboard-view-standard",
-);
-
-viewAsCompact.addEventListener("click", CharacterView.setViewAsCompact);
-viewAsStandard.addEventListener("click", CharacterView.setViewAsStandard);
+const characterView = new CharacterViewControls();
+//#endregion
 
 function createNotifControls() {
   // if (!PAGE.notificationCenter) {
@@ -163,19 +176,22 @@ function createCompactChatButtons() {
 
 function main() {
   installStyle(mainCss, "dashboard-revised", "main.css");
-  PAGE.sortControls.insertAdjacentElement("afterend", viewControls);
+  PAGE.sortControls.insertAdjacentElement(
+    "afterend",
+    characterView.viewControls,
+  );
   createNotifControls();
   createCompactChatButtons();
 
   switch (GM_getValue("view")) {
     case "standard":
-      CharacterView.setViewAsStandard();
+      characterView.setViewAsStandard();
       break;
     case "compact":
-      CharacterView.setViewAsCompact();
+      characterView.setViewAsCompact();
       break;
     default:
-      CharacterView.setViewAsStandard();
+      characterView.setViewAsStandard();
       break;
   }
 }
