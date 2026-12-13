@@ -130,10 +130,8 @@ class CharacterViewControls {
 const characterView = new CharacterViewControls();
 //#endregion
 
+//#region Notification controls
 function createNotifControls() {
-  // if (!PAGE.notificationCenter) {
-  //   return;
-  // }
   const notificationHeader = PAGE.notificationCenter.querySelector(
     ".notification-header",
   );
@@ -157,7 +155,9 @@ function createNotifControls() {
 
   notificationHeader.appendChild(notifControl);
 }
+//#endregion
 
+//#region Character tile alterations
 function createCompactChatButtons() {
   /** @type {HTMLAnchorElement[]} */
   const chatButtons = [
@@ -173,8 +173,16 @@ function createCompactChatButtons() {
     chatButton.insertAdjacentElement("afterend", clone);
   }
 }
+//#endregion
 
+//#region Main
 function main() {
+  console.log(LOG_PREFIX, "Starting");
+  if (!PAGE.characterGrid) {
+    console.error(LOG_PREFIX, "Failed to find a character grid");
+    return;
+  }
+
   installStyle(mainCss, "dashboard-revised", "main.css");
   PAGE.sortControls.insertAdjacentElement(
     "afterend",
@@ -196,9 +204,5 @@ function main() {
   }
 }
 
-console.log(LOG_PREFIX, "Started");
-if (!PAGE.characterGrid) {
-  console.error(LOG_PREFIX, "Failed to find a character grid");
-  return;
-}
 main();
+//#endregion
