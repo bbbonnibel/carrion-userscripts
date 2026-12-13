@@ -1,5 +1,7 @@
 const mainCss = $import("./styles/main.scss");
+const LOG_PREFIX = "[Dashboard Revised]";
 
+//#region Boilerplate
 /**
  * @param {string} html The template element. Must be only one root element.
  */
@@ -22,7 +24,9 @@ function installStyle(css, origin, filename) {
   e.innerText = css;
   document.head.appendChild(e);
 }
+//#endregion
 
+//#region Tools
 /**
  * Repeat a string N times.
  *
@@ -36,47 +40,55 @@ function installStyle(css, origin, filename) {
 function repeatStr(num, string) {
   return new Array(num).fill(string).join("");
 }
+//#endregion
 
-const PAGE = (() => {
+//#region Page
+const PAGE = {
   /** @type {HTMLDivElement} */
-  const mainContent = document.querySelector("#main-content");
+  get mainContent() {
+    return document.querySelector("#main-content");
+  },
   /** @type {HTMLDivElement} */
-  const mainContainer = document.querySelector("#main-content > .container");
+  get mainContainer() {
+    return document.querySelector("#main-content > .container");
+  },
   /** @type {HTMLDivElement} */
-  const characterGrid = document.querySelector(".character-grid");
+  get characterGrid() {
+    return document.querySelector(".character-grid");
+  },
   /** @type {HTMLDivElement} */
-  const dashboardHeader = document.querySelector(".dashboard-header");
+  get dashboardHeader() {
+    return document.querySelector(".dashboard-header");
+  },
   /** @type {HTMLDivElement} */
-  const sortControls = document.querySelector("div:has(> #sort-select)");
+  get sortControls() {
+    return document.querySelector("div:has(> #sort-select)");
+  },
   /** @type {HTMLDivElement} */
-  const dashboardControls = sortControls.parentElement;
+  get dashboardControls() {
+    return this.sortControls?.parentElement;
+  },
   /** @type {HTMLDivElement} */
-  const notificationCenter = document.querySelector("#notification-center");
+  get notificationCenter() {
+    return document.querySelector("#notification-center");
+  },
+};
+//#endregion
 
-  return {
-    mainContent,
-    mainContainer,
-    characterGrid,
-    dashboardHeader,
-    dashboardControls,
-    sortControls,
-    notificationCenter,
-  };
-})();
-
-function setViewAsCompact() {
-  PAGE.characterGrid.classList.add("bbb-dashboard-as-compact");
-  viewAsCompact.classList.remove("bbb-dashboard-inactive");
-  viewAsStandard.classList.add("bbb-dashboard-inactive");
-  GM_setValue("view", "compact");
-}
-
-function setViewAsStandard() {
-  PAGE.characterGrid.classList.remove("bbb-dashboard-as-compact");
-  viewAsStandard.classList.remove("bbb-dashboard-inactive");
-  viewAsCompact.classList.add("bbb-dashboard-inactive");
-  GM_setValue("view", "standard");
-}
+const CharacterView = {
+  setViewAsCompact() {
+    PAGE.characterGrid.classList.add("bbb-dashboard-as-compact");
+    viewAsCompact.classList.remove("bbb-dashboard-inactive");
+    viewAsStandard.classList.add("bbb-dashboard-inactive");
+    GM_setValue("view", "compact");
+  },
+  setViewAsStandard() {
+    PAGE.characterGrid.classList.remove("bbb-dashboard-as-compact");
+    viewAsStandard.classList.remove("bbb-dashboard-inactive");
+    viewAsCompact.classList.add("bbb-dashboard-inactive");
+    GM_setValue("view", "standard");
+  },
+};
 
 /** @type {HTMLDivElement} */
 const viewControls = template(`
@@ -96,13 +108,14 @@ const viewControls = template(`
 
 /** @type {HTMLDivElement} */
 const viewAsCompact = viewControls.querySelector(".bbb-dashboard-view-compact");
+
 /** @type {HTMLDivElement} */
 const viewAsStandard = viewControls.querySelector(
   ".bbb-dashboard-view-standard",
 );
 
-viewAsCompact.addEventListener("click", setViewAsCompact);
-viewAsStandard.addEventListener("click", setViewAsStandard);
+viewAsCompact.addEventListener("click", CharacterView.setViewAsCompact);
+viewAsStandard.addEventListener("click", CharacterView.setViewAsStandard);
 
 function createNotifControls() {
   // if (!PAGE.notificationCenter) {
@@ -156,20 +169,20 @@ function main() {
 
   switch (GM_getValue("view")) {
     case "standard":
-      setViewAsStandard();
+      CharacterView.setViewAsStandard();
       break;
     case "compact":
-      setViewAsCompact();
+      CharacterView.setViewAsCompact();
       break;
     default:
-      setViewAsStandard();
+      CharacterView.setViewAsStandard();
       break;
   }
 }
 
-console.log("Dashboard Revised is running");
+console.log(LOG_PREFIX, "Started");
 if (!PAGE.characterGrid) {
-  console.log("...except there isn't a character grid, so we're backing out.");
+  console.error(LOG_PREFIX, "Failed to find a character grid");
   return;
 }
 main();
