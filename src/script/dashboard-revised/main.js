@@ -210,13 +210,24 @@ class CharacterSortControls {
     `);
   }
 
+  /**
+   * Get the existing sort direction button.
+   * @type {HTMLButtonElement}
+   */
   get sortDirectionBtn() {
     return document.querySelector("#sort-direction-btn");
   }
 
+  /**
+   * Get the existing sort select element.
+   * @type {HTMLSelectElement}
+   */
+  get sortSelect() {
+    return document.querySelector("#sort-select");
+  }
+
   install() {
     const sortLabel = document.querySelector("label[for='sort-select']");
-    const sortSelect = document.querySelector("#sort-select");
     const buttonSet = template(`<div class="bbb-dashboard-button-set"></div>`);
 
     // The sort direction button has some inline styles.
@@ -229,7 +240,7 @@ class CharacterSortControls {
     sortLabel.parentElement.insertBefore(this.sortControls, sortLabel);
 
     // Append sort control children
-    const list = [sortLabel, sortSelect, buttonSet];
+    const list = [sortLabel, this.sortSelect, buttonSet];
     for (const el of list) {
       this.sortControls.appendChild(el);
     }
@@ -282,7 +293,38 @@ class CharacterSortControls {
   /**
    * Bind character sort to the sort button.
    */
-  bind() {}
+  bind() {
+    this.sortSelect.addEventListener("change", (event) => {
+      if (!this.autosort) {
+        return;
+      }
+      switch (event.target.value) {
+        case "updated":
+        case "created":
+        case "notifications":
+          this.ensureSortOrder("desc");
+          break;
+        case "name":
+          this.ensureSortOrder("asc");
+          break;
+      }
+    });
+  }
+
+  /**
+   * Ensure a sort order is active.
+   * @param {"asc" | "desc"} order The sort order we want to see on the page.
+   */
+  ensureSortOrder(order) {
+    const currentOrder = this.sortDirectionBtn.title
+      .toLowerCase()
+      .includes("ascending")
+      ? "asc"
+      : "desc";
+    if (currentOrder !== order) {
+      this.sortDirectionBtn.click();
+    }
+  }
 }
 
 const characterSort = new CharacterSortControls();
