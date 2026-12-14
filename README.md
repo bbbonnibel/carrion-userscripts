@@ -44,9 +44,9 @@ _These scripts focus on positive adjustments to existing features._
 
 This script revises the dashboard page user experience.
 
-- **Compact view:** You have the option to switch to a compact view for character cards.
-- **Autosort:** If you toggle this on, then as you switch between sorting by name, created, etc, the sort order will update automatically. It ensures the listings sorts by name A-Z, most recently created/updated first, notifications first.
-- **Focus notifications:** If any of your characters have notifications, there will now be a Focus button that filters the character grid down to only those characters with notifications.
+- *Compact view:* You have the option to switch to a compact view for character cards.
+- *Autosort:* If you toggle this on, then as you switch between sorting by name, created, etc, the sort order will update automatically. It ensures the listings sorts by name A-Z, most recently created/updated first, notifications first.
+- *Focus notifications:* If any of your characters have notifications, there will now be a Focus button that filters the character grid down to only those characters with notifications.
 
 ### [Compact Character Controls](https://bbbonnibel.github.io/carrion-userscripts/script/compact-character-controls/compact-character-controls.user.js)
 
