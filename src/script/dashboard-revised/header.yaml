@@ -1,12 +1,11 @@
 ---
 name: Dashboard Revised
 namespace: bbbonnibel
-description: Small revisions to the Carrion dashboard, like new display options.
+description: Revise the Carrion dashboard user experience.
 author: Bonnibel
 grant:
   - GM_getValue
   - GM_setValue
 match:
-  - https://*.carrion.chat/dashboard
-  - https://*.carrion.chat/dashboard/
+  - https://*.carrion.chat/dashboard/*
 run-at: document-idle

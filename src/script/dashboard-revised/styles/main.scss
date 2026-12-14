@@ -1,6 +1,9 @@
 @use "./settings";
 
+@use "./button-set";
+@use "./button";
 @use "./compact-view";
 @use "./focus";
 @use "./style-patches";
+@use "./sort-controls";
 @use "./view-controls";

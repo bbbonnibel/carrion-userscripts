@@ -1,5 +1,7 @@
 const mainCss = $import("./styles/main.scss");
+const LOG_PREFIX = "[Dashboard Revised]";
 
+//#region Boilerplate
 /**
  * @param {string} html The template element. Must be only one root element.
  */
@@ -22,7 +24,9 @@ function installStyle(css, origin, filename) {
   e.innerText = css;
   document.head.appendChild(e);
 }
+//#endregion
 
+//#region Tools
 /**
  * Repeat a string N times.
  *
@@ -37,77 +41,297 @@ function repeatStr(num, string) {
   return new Array(num).fill(string).join("");
 }
 
-const PAGE = (() => {
-  /** @type {HTMLDivElement} */
-  const mainContent = document.querySelector("#main-content");
-  /** @type {HTMLDivElement} */
-  const mainContainer = document.querySelector("#main-content > .container");
-  /** @type {HTMLDivElement} */
-  const characterGrid = document.querySelector(".character-grid");
-  /** @type {HTMLDivElement} */
-  const dashboardHeader = document.querySelector(".dashboard-header");
-  /** @type {HTMLDivElement} */
-  const sortControls = document.querySelector("div:has(> #sort-select)");
-  /** @type {HTMLDivElement} */
-  const dashboardControls = sortControls.parentElement;
-  /** @type {HTMLDivElement} */
-  const notificationCenter = document.querySelector("#notification-center");
-
-  return {
-    mainContent,
-    mainContainer,
-    characterGrid,
-    dashboardHeader,
-    dashboardControls,
-    sortControls,
-    notificationCenter,
-  };
-})();
-
-function setViewAsCompact() {
-  PAGE.characterGrid.classList.add("bbb-dashboard-as-compact");
-  viewAsCompact.classList.remove("bbb-dashboard-inactive");
-  viewAsStandard.classList.add("bbb-dashboard-inactive");
-  GM_setValue("view", "compact");
+/**
+ * Mark a button element as active.
+ * @param {HTMLButtonElement} button
+ */
+function markButtonActive(button) {
+  button.classList.remove("bbb-dashboard-inactive");
+  button.classList.add("bbb-dashboard-active");
 }
 
-function setViewAsStandard() {
-  PAGE.characterGrid.classList.remove("bbb-dashboard-as-compact");
-  viewAsStandard.classList.remove("bbb-dashboard-inactive");
-  viewAsCompact.classList.add("bbb-dashboard-inactive");
-  GM_setValue("view", "standard");
+/**
+ * Mark a button element as inactive.
+ * @param {HTMLButtonElement} button
+ */
+function markButtonInactive(button) {
+  button.classList.remove("bbb-dashboard-active");
+  button.classList.add("bbb-dashboard-inactive");
 }
 
-/** @type {HTMLDivElement} */
-const viewControls = template(`
-<div class="bbb-dashboard-view-controls">
-  <button type="button" class="bbb-dashboard-button bbb-dashboard-view-compact">
-    <span class="bbb-dashboard-icon bbb-dashboard-icon-view-compact">
-      ${repeatStr(9, "<span></span>")}
-    </span>
-  </button>
-  <button type="button" class="bbb-dashboard-button bbb-dashboard-view-standard">
-    <span class="bbb-dashboard-icon bbb-dashboard-icon-view-standard">
-      ${repeatStr(4, "<span></span>")}
-    </span>
-  </button>
-</div>
-`);
+/**
+ * Mark a button as neither active nor inactive.
+ * @param {HTMLButtonElement} button
+ */
+function markButtonUnset(button) {
+  button.classList.remove("bbb-dashboard-active");
+  button.classList.remove("bbb-dashboard-inactive");
+}
+//#endregion
 
-/** @type {HTMLDivElement} */
-const viewAsCompact = viewControls.querySelector(".bbb-dashboard-view-compact");
-/** @type {HTMLDivElement} */
-const viewAsStandard = viewControls.querySelector(
-  ".bbb-dashboard-view-standard",
-);
+//#region Page
+const PAGE = {
+  /** @type {HTMLDivElement} */
+  get mainContent() {
+    return document.querySelector("#main-content");
+  },
+  /** @type {HTMLDivElement} */
+  get mainContainer() {
+    return document.querySelector("#main-content > .container");
+  },
+  /** @type {HTMLDivElement} */
+  get characterGrid() {
+    return document.querySelector(".character-grid");
+  },
+  /** @type {HTMLDivElement} */
+  get dashboardHeader() {
+    return document.querySelector(".dashboard-header");
+  },
+  /** @type {HTMLDivElement} */
+  get sortControls() {
+    return document.querySelector("div:has(> #sort-select)");
+  },
+  /** @type {HTMLDivElement} */
+  get dashboardControls() {
+    return this.sortControls?.parentElement;
+  },
+  /** @type {HTMLDivElement} */
+  get notificationCenter() {
+    return document.querySelector("#notification-center");
+  },
+};
+//#endregion
 
-viewAsCompact.addEventListener("click", setViewAsCompact);
-viewAsStandard.addEventListener("click", setViewAsStandard);
+//#region Character view controls
+class CharacterViewControls {
+  constructor() {
+    /** @type {HTMLDivElement} */
+    this.viewControls = template(`
+    <div class="bbb-dashboard-button-set">
+      <button type="button" class="bbb-dashboard-button bbb-dashboard-view-compact">
+        <span class="bbb-dashboard-icon bbb-dashboard-icon-view-compact">
+          ${repeatStr(9, "<span></span>")}
+        </span>
+      </button>
+      <button type="button" class="bbb-dashboard-button bbb-dashboard-view-standard">
+        <span class="bbb-dashboard-icon bbb-dashboard-icon-view-standard">
+          ${repeatStr(4, "<span></span>")}
+        </span>
+      </button>
+    </div>
+    `);
 
+    /** @type {HTMLDivElement} */
+    this.viewAsCompactBtn = this.viewControls.querySelector(
+      ".bbb-dashboard-view-compact",
+    );
+
+    /** @type {HTMLDivElement} */
+    this.viewAsStandardBtn = this.viewControls.querySelector(
+      ".bbb-dashboard-view-standard",
+    );
+  }
+
+  setViewAsCompact() {
+    PAGE.characterGrid.classList.add("bbb-dashboard-as-compact");
+    markButtonActive(this.viewAsCompactBtn);
+    markButtonInactive(this.viewAsStandardBtn);
+    GM_setValue("view", "compact");
+  }
+
+  setViewAsStandard() {
+    PAGE.characterGrid.classList.remove("bbb-dashboard-as-compact");
+    markButtonActive(this.viewAsStandardBtn);
+    markButtonInactive(this.viewAsCompactBtn);
+    GM_setValue("view", "standard");
+  }
+
+  /**
+   * Install the CharacterView HTML on the page.
+   */
+  install() {
+    PAGE.sortControls.insertAdjacentElement(
+      "afterend",
+      characterView.viewControls,
+    );
+
+    this.viewAsCompactBtn.addEventListener("click", () =>
+      this.setViewAsCompact(),
+    );
+    this.viewAsStandardBtn.addEventListener("click", () =>
+      this.setViewAsStandard(),
+    );
+  }
+
+  /**
+   * Load the CharacterView settings from state.
+   */
+  load() {
+    switch (GM_getValue("view")) {
+      case "standard":
+        this.setViewAsStandard();
+        break;
+      case "compact":
+        this.setViewAsCompact();
+        break;
+      default:
+        this.setViewAsStandard();
+        break;
+    }
+  }
+}
+
+const characterView = new CharacterViewControls();
+//#endregion
+
+//#region Character sort controls
+class CharacterSortControls {
+  constructor() {
+    /**
+     * Whether to have autosort active.
+     */
+    this.autosort = false;
+
+    /** @type {HTMLDivElement} */
+    this.sortControls = template(`
+      <div class="bbb-dashboard-sort-controls">
+      </div>
+    `);
+
+    /** @type {HTMLButtonElement} */
+    this.autoSortBtn = template(`
+      <button
+        type="button"
+        class="bbb-dashboard-button"
+        title="Sort automatically"
+      >
+        <i class="fa-solid fa-a"></i>
+      </button>
+    `);
+  }
+
+  /**
+   * Get the existing sort direction button.
+   * @type {HTMLButtonElement}
+   */
+  get sortDirectionBtn() {
+    return document.querySelector("#sort-direction-btn");
+  }
+
+  /**
+   * Get the existing sort select element.
+   * @type {HTMLSelectElement}
+   */
+  get sortSelect() {
+    return document.querySelector("#sort-select");
+  }
+
+  install() {
+    const sortLabel = document.querySelector("label[for='sort-select']");
+    const buttonSet = template(`<div class="bbb-dashboard-button-set"></div>`);
+
+    // The sort direction button has some inline styles.
+    // We want to style via css instead.
+    // Otherwise we gotta overwrite things with !important.
+    this.sortDirectionBtn.classList.add("bbb-dashboard-button");
+    this.sortDirectionBtn.removeAttribute("style");
+
+    // Append sort controls
+    sortLabel.parentElement.insertBefore(this.sortControls, sortLabel);
+
+    // Append sort control children
+    const list = [sortLabel, this.sortSelect, buttonSet];
+    for (const el of list) {
+      this.sortControls.appendChild(el);
+    }
+
+    // Append button set children
+    buttonSet.appendChild(this.sortDirectionBtn);
+    buttonSet.appendChild(this.autoSortBtn);
+
+    // Binding
+    this.autoSortBtn.addEventListener("click", () => {
+      if (this.autosort) {
+        this.setAutosortOff();
+      } else {
+        this.setAutosortOn();
+      }
+    });
+  }
+
+  setAutosortOn() {
+    markButtonActive(this.autoSortBtn);
+    markButtonInactive(this.sortDirectionBtn);
+    this.autosort = true;
+    GM_setValue("autosort", "on");
+  }
+
+  setAutosortOff() {
+    markButtonInactive(this.autoSortBtn);
+    markButtonUnset(this.sortDirectionBtn);
+    this.autosort = false;
+    GM_setValue("autosort", "off");
+  }
+
+  /**
+   * Load character sort prefs from storage.
+   */
+  load() {
+    switch (GM_getValue("autosort")) {
+      case "on":
+        this.setAutosortOn();
+        break;
+      case "off":
+        this.setAutosortOff();
+        break;
+      default:
+        this.setAutosortOff();
+        break;
+    }
+  }
+
+  /**
+   * Bind character sort to the sort button.
+   */
+  bind() {
+    this.sortSelect.addEventListener("change", (event) => {
+      if (!this.autosort) {
+        return;
+      }
+      switch (event.target.value) {
+        case "updated":
+        case "created":
+        case "notifications":
+          this.ensureSortOrder("desc");
+          break;
+        case "name":
+          this.ensureSortOrder("asc");
+          break;
+      }
+    });
+  }
+
+  /**
+   * Ensure a sort order is active.
+   * @param {"asc" | "desc"} order The sort order we want to see on the page.
+   */
+  ensureSortOrder(order) {
+    const currentOrder = this.sortDirectionBtn.title
+      .toLowerCase()
+      .includes("ascending")
+      ? "asc"
+      : "desc";
+    if (currentOrder !== order) {
+      this.sortDirectionBtn.click();
+    }
+  }
+}
+
+const characterSort = new CharacterSortControls();
+//#endregion
+
+//#region Notification controls
 function createNotifControls() {
-  // if (!PAGE.notificationCenter) {
-  //   return;
-  // }
   const notificationHeader = PAGE.notificationCenter.querySelector(
     ".notification-header",
   );
@@ -131,7 +355,9 @@ function createNotifControls() {
 
   notificationHeader.appendChild(notifControl);
 }
+//#endregion
 
+//#region Character tile alterations
 function createCompactChatButtons() {
   /** @type {HTMLAnchorElement[]} */
   const chatButtons = [
@@ -147,29 +373,26 @@ function createCompactChatButtons() {
     chatButton.insertAdjacentElement("afterend", clone);
   }
 }
+//#endregion
 
+//#region Main
 function main() {
+  console.log(LOG_PREFIX, "Starting");
+  if (!PAGE.characterGrid) {
+    console.error(LOG_PREFIX, "Failed to find a character grid");
+    return;
+  }
+
   installStyle(mainCss, "dashboard-revised", "main.css");
-  PAGE.sortControls.insertAdjacentElement("afterend", viewControls);
+
+  characterView.install();
+  characterView.load();
+  characterSort.install();
+  characterSort.load();
+  characterSort.bind();
   createNotifControls();
   createCompactChatButtons();
-
-  switch (GM_getValue("view")) {
-    case "standard":
-      setViewAsStandard();
-      break;
-    case "compact":
-      setViewAsCompact();
-      break;
-    default:
-      setViewAsStandard();
-      break;
-  }
 }
 
-console.log("Dashboard Revised is running");
-if (!PAGE.characterGrid) {
-  console.log("...except there isn't a character grid, so we're backing out.");
-  return;
-}
 main();
+//#endregion
